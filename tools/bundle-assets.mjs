@@ -29,12 +29,18 @@ fs.writeFileSync(charFile, text, 'utf8')
 
 // 2) subset to WOFF2 (Latin + punctuation ranges come from --unicodes)
 fs.mkdirSync(path.join(ROOT, 'assets', 'fonts'), { recursive: true })
-execFileSync(python, ['-m', 'fontTools.subset', SRC_FONT,
+const subsetCommon = ['--flavor=woff2', '--no-hinting', '--desubroutinize']
+const subsetOf = (srcFont, outFile) => execFileSync(python, ['-m', 'fontTools.subset', srcFont,
   `--text-file=${charFile}`,
   '--unicodes=U+0020-007E,U+00A0-00FF,U+2000-206F,U+3000-303F,U+FF00-FFEF',
-  '--flavor=woff2', '--no-hinting', '--desubroutinize',
-  `--output-file=${path.join(ROOT, 'assets', 'fonts', 'lxgw-wenkai-gb-screen-subset.woff2')}`,
+  ...subsetCommon,
+  `--output-file=${outFile}`,
 ], { stdio: 'inherit' })
+subsetOf(SRC_FONT, path.join(ROOT, 'assets', 'fonts', 'lxgw-wenkai-gb-screen-subset.woff2'))
+// Yozai (意紫), upstream https://github.com/lxgw/yozai-font - Regular, OFL-1.1.
+const YOZAI = process.env.DSH_FONTS_SRC_YOZAI ?? path.join(ROOT, 'tmp', 'Yozai-Regular.ttf')
+if (fs.existsSync(YOZAI)) subsetOf(YOZAI, path.join(ROOT, 'assets', 'fonts', 'yozai-subset.woff2'))
+else console.warn('skip yozai subset (missing source):', YOZAI)
 
 // 3) wallpapers
 fs.mkdirSync(path.join(ROOT, 'assets', 'wallpapers'), { recursive: true })
@@ -46,4 +52,6 @@ for (const name of WALLS) {
 
 // 4) the presets.js metadata must list exactly these files; keep them in sync.
 console.log('font    ', fs.statSync(path.join(ROOT, 'assets/fonts/lxgw-wenkai-gb-screen-subset.woff2')).size, 'bytes,', text.length, 'characters')
+if (fs.existsSync(path.join(ROOT, 'assets/fonts/yozai-subset.woff2')))
+  console.log('font    yozai', fs.statSync(path.join(ROOT, 'assets/fonts/yozai-subset.woff2')).size, 'bytes')
 for (const name of WALLS) console.log('wallpaper', name, fs.statSync(path.join(ROOT, 'assets/wallpapers', name)).size, 'bytes')

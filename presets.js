@@ -16,12 +16,23 @@ export const FONT_FACE_TEMPLATE = '@font-face{font-family:"{family}";font-style:
 export const BUNDLED_FONTS = [
   {
     family: 'Dsh Builtin CJK',
-    label: '霞鹜文楷 GB 屏幕阅读版（内置子集）',
+    label: '霞鹜文楷 GB 屏幕阅读版',
     note: '内置子集 · GB2312 常用字 + 拉丁',
     // Machines that have the real font keep using it: local() is tried first.
     local: ['霞鹜文楷 GB 屏幕阅读版', 'LXGW WenKai GB Screen', 'LXGWWenKaiGBScreen'],
     file: path.join('assets', 'fonts', 'lxgw-wenkai-gb-screen-subset.woff2'),
     license: path.join('LICENSES', 'bundled-font.txt'),
+  },
+  {
+    // Upstream: https://github.com/lxgw/yozai-font v0.868 (OFL-1.1; the OFL
+    // reserved names are "Y.Oz"/"YOz", so this subset ships under its own
+    // family name).
+    family: 'Dsh Builtin Yozai',
+    label: '意紫',
+    note: '内置子集 · GB2312 常用字 + 拉丁',
+    local: ['Yozai'],
+    file: path.join('assets', 'fonts', 'yozai-subset.woff2'),
+    license: path.join('LICENSES', 'yozai.txt'),
   },
 ]
 

@@ -71,7 +71,6 @@ window.__ModuleLoader__.load({
         wallpaperLocal: '本地图片',
         wallpaperPresets: '内置壁纸',
         bundledFonts: '内置字体',
-        wallpaperNote: '本地图片会压缩为最长边 2000px 的 JPEG 并随配置保存；网络地址在每次加载页面时重新获取。',
       },
       en: {
         panel: 'Fonts & wallpaper',
@@ -129,7 +128,6 @@ window.__ModuleLoader__.load({
         wallpaperLocal: 'Local image',
         wallpaperPresets: 'Bundled wallpapers',
         bundledFonts: 'Bundled fonts',
-        wallpaperNote: 'Local images are compressed to a JPEG with a 2000 px longest edge and stored with the config; web addresses are refetched on every page load.',
       },
     }
 
@@ -228,7 +226,7 @@ window.__ModuleLoader__.load({
     // --- bundled presets: mirrors presets.js. The harness compares
     // FONT_FACE_TEMPLATE between the two halves.
     const FONT_FACE_TEMPLATE = '@font-face{font-family:"{family}";font-style:normal;font-weight:400;font-display:swap;src:{src};}'
-    const BUNDLED_FAMILIES = ['Dsh Builtin CJK']
+    const BUNDLED_FAMILIES = ['Dsh Builtin CJK', 'Dsh Builtin Yozai']
     const FONT_FIELDS = ['uiLatin', 'uiCjk', 'chatLatin', 'chatCjk', 'codeLatin', 'codeCjk']
     const usesBundledFamily = c => BUNDLED_FAMILIES.some(family =>
       FONT_FIELDS.some(field => String(c?.[field] ?? '').includes(family)))
@@ -299,7 +297,7 @@ html,body,#root{--dsw-alias-bg-base:transparent !important;--dsw-alias-bg-layer-
 .dshf-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; padding-top: 28px; margin-bottom: 20px; }
 [data-platform='darwin'] .dshf-head { padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px)); }
 .dshf-head h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; }
-.dshf-sub { margin: 6px 0 0; max-width: 56ch; color: var(--dsw-alias-label-secondary); font-size: 13px; }
+.dshf-sub { margin: 6px 0 0; max-width: none; color: var(--dsw-alias-label-secondary); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dshf-card { margin-bottom: 16px; padding: 4px 18px 14px; border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l1)); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2)); }
 .dshf-cardTitle { padding: 14px 0 2px; font-size: 15px; font-weight: 600; }
 .dshf-cardHint { padding-bottom: 4px; color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
@@ -351,8 +349,8 @@ body[data-ds-dark-theme] .dshf-btnPrimary:hover { background: var(--dsw-alias-bg
 .dshf-wpPresetOn { border-color: var(--dsw-alias-interactive-accent, #2f7fd6); box-shadow: 0 0 0 2px var(--dsw-alias-interactive-accent, #2f7fd6); opacity: 1; }
 .dshf-wpPresetName { position: absolute; right: 0; bottom: 0; left: 0; padding: 12px 6px 4px; font-size: 11px; color: #fff; text-align: left; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72)); border-radius: 0 0 var(--dsw-radius-sm) var(--dsw-radius-sm); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dshf-bundled { display: flex; flex-direction: column; gap: 8px; padding: 10px 18px 12px; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
-.dshf-bundledRow { display: flex; flex-wrap: wrap; gap: 8px; }
-.dshf-bundledBtn { display: flex; align-items: baseline; gap: 12px; padding: 6px 12px; border-radius: var(--dsw-radius-sm); border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); color: inherit; cursor: pointer; }
+.dshf-bundledRow { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.dshf-bundledBtn { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 6px 12px; border-radius: var(--dsw-radius-sm); border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); color: inherit; cursor: pointer; }
 .dshf-bundledBtn:hover { background: var(--dsw-alias-interactive-hover, var(--dsw-alias-bg-layer-2)); }
 .dshf-wpMeta { min-width: 0; color: var(--dsw-alias-label-secondary); font-size: 12.5px; overflow-wrap: anywhere; }
 @media (max-width: 767px) {
@@ -556,7 +554,6 @@ body[data-ds-dark-theme] .dshf-btnPrimary:hover { background: var(--dsw-alias-bg
           }).finally(() => setBusy(false))
         }, [picker])
 
-        const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(saved.current)
         const groups = [
           { key: 'ui', title: t('groupUi'), hint: t('groupUiHint'), latin: 'uiLatin', cjk: 'uiCjk', follow: { field: 'brandFollowUi', label: t('brandFollowUi') } },
           { key: 'chat', title: t('groupChat'), hint: t('groupChatHint'), latin: 'chatLatin', cjk: 'chatCjk', follow: { field: 'chatComposer', label: t('chatComposer') } },
@@ -580,19 +577,15 @@ body[data-ds-dark-theme] .dshf-btnPrimary:hover { background: var(--dsw-alias-bg
           }
         }
 
-        // Reset clears the font choices but keeps the wallpaper: re-uploading
-        // a multi-MB image after an accidental reset would be needlessly harsh.
-        const reset = () => {
-          const keep = {
-            wallpaperEnabled: draft?.wallpaperEnabled === true,
-            wallpaperMode: draft?.wallpaperMode === 'url' ? 'url' : 'file',
-            wallpaperUrl: typeof draft?.wallpaperUrl === 'string' ? draft.wallpaperUrl : '',
-            wallpaperData: typeof draft?.wallpaperData === 'string' ? draft.wallpaperData : '',
-            wallpaperOpacity: typeof draft?.wallpaperOpacity === 'number' ? draft.wallpaperOpacity : DEFAULTS.wallpaperOpacity,
-          }
-          setDraft({ ...DEFAULTS, enabled: draft?.enabled ?? true, ...keep })
-          setMessage(null)
-        }
+        // Auto-save: every edit is persisted shortly after the last change,
+        // so the panel needs no Save button. The initial load compares equal
+        // to saved.current, so nothing is written until a real edit happens.
+        useEffect(() => {
+          if (draft === null) return
+          if (JSON.stringify(draft) === JSON.stringify(saved.current)) return
+          const timer = setTimeout(() => { void save() }, 700)
+          return () => clearTimeout(timer)
+        }, [draft])
 
         const pickWallpaper = async file => {
           if (!file) return
@@ -615,17 +608,6 @@ body[data-ds-dark-theme] .dshf-btnPrimary:hover { background: var(--dsw-alias-bg
           } finally {
             setWpBusy(false)
           }
-        }
-
-        const removeWallpaper = () => {
-          setWpFile(null)
-          setDraft(current => current === null ? current : {
-            ...current,
-            wallpaperEnabled: false,
-            wallpaperUrl: '',
-            wallpaperData: '',
-          })
-          setMessage(null)
         }
 
         return h('div', { className: 'dshf-page' },
@@ -762,12 +744,6 @@ body[data-ds-dark-theme] .dshf-btnPrimary:hover { background: var(--dsw-alias-bg
           h('span', { className: 'dshf-status' }, `${typeof draft.wallpaperOpacity === 'number' ? draft.wallpaperOpacity : DEFAULTS.wallpaperOpacity}%`),
           ),
           ),
-          image === '' ? null : h('div', { className: 'dshf-row' },
-          h('div', { className: 'dshf-rowTop' },
-          h('button', { type: 'button', className: 'dshf-btn', onClick: removeWallpaper }, t('wallpaperRemove')),
-          ),
-          ),
-          h('p', { className: 'dshf-note' }, t('wallpaperNote')),
           h('input', {
             ref: fileRef,
             type: 'file',
@@ -782,12 +758,8 @@ body[data-ds-dark-theme] .dshf-btnPrimary:hover { background: var(--dsw-alias-bg
           )
         })(),
         draft === null ? null : h('div', { className: 'dshf-foot' },
-        h('button', { type: 'button', className: 'dshf-btn dshf-btnPrimary', disabled: busy || !dirty, onClick: () => void save() }, t('save')),
-        h('button', { type: 'button', className: 'dshf-btn', disabled: busy, onClick: reset }, t('reset')),
-        dirty ? h('span', { className: 'dshf-status' }, t('dirty')) : null,
         fonts ? h('span', { className: 'dshf-status' }, t('pickerCount', { count: fonts.length })) : null,
         ),
-        h('p', { className: 'dshf-note' }, t('note')),
         ),
         ),
         picker === null ? null : h(FontPicker, {
